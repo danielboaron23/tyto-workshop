@@ -51,6 +51,9 @@
 | התקנה, פעם אחת בעותק חדש | `npm install` |
 | להרים את האפליקציה | `npm run dev` (עולה על `http://localhost:3005`) |
 | לפתוח בסימולטור | `xcrun simctl openurl booted http://localhost:3005` |
+| להריץ כאפליקציה נייטיב, בלי שרת | `npm run ios` (בונה, מתקין ופותח בסימולטור) |
+| אפליקציה נייטיב שמתעדכנת מהקוד בזמן אמת | `npm run ios:live` (צריך ש-`npm run dev` ירוץ) |
+| לאפס את מצב הדמו באפליקציה הנייטיב | `xcrun simctl uninstall booted com.tyto.workshop`, ואז שוב `npm run ios` |
 | לאפס את מצב הדמו | לפתוח `http://localhost:3005/?reset=1` |
 | לבדוק את כל הזרימה | `node scripts/flow-check.mjs [תיקייה לצילומים]` |
 | לצלם מסך אחד | `node scripts/shot.mjs <url> <out.png> 375 812` |

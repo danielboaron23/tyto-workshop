@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Native iOS app (Capacitor): copied web build and generated native files.
+    "ios/**",
   ]),
 ]);
 

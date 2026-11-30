@@ -1,6 +1,6 @@
 # Tyto workshop app
 
-A phone-sized web prototype of the Tyto home-health app, rebuilt 1:1 from the client's Figma file for a live workshop demo. It runs in the browser preview and in the iOS Simulator (Safari). All data is dummy data.
+A phone-sized web prototype of the Tyto home-health app, rebuilt 1:1 from the client's Figma file for a live workshop demo. It runs in the browser preview, in the iOS Simulator (Safari), and as a native iOS app (a Capacitor wrapper in `ios/`). All data is dummy data.
 
 @AGENTS.md
 
@@ -17,6 +17,24 @@ Household in the demo data: Veronica, John, Melisandra, Arik. The signed-in pare
 - Reset the demo state: open `http://localhost:3005/?reset=1`.
 - Check the whole flow: `node scripts/flow-check.mjs [outDir]` walks Home → program → hub → member → questionnaire → result → done → Care Center in a phone-sized browser and fails on the first broken step.
 - Screenshot a screen: `node scripts/shot.mjs <url> <out.png> [width=375] [height=812]` (Playwright, full page, 2x). Compare it with the Figma `get_screenshot` of the node; the Figma frame has a 44px status bar on top that we do not render.
+
+## Native iOS app
+
+`ios/` is a Capacitor 8 Xcode project (Swift Package Manager, no CocoaPods) that shows the web app in a full-screen web view. App id `com.tyto.workshop`, name "Tyto". Config in `capacitor.config.ts`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run ios` | Bundled: builds the static export into `out/`, copies it into the app, installs and opens it on a simulator you pick. Runs with no dev server. |
+| `npm run ios:live` | Live: the app loads `http://localhost:3005`, so code changes show up in the native app as you save. Needs `npm run dev`. |
+| `npm run ios:build` | Static export + copy into `ios/` only, no launch. |
+| `npm run ios:open` | Opens the project in Xcode. |
+
+- Each `ios` / `ios:live` run rewrites `ios/App/App/capacitor.config.json`, so the last one you ran decides the mode. Rebuild after switching.
+- `TYTO_STATIC=1` (set by `ios:build`) switches `next.config.ts` to `output: "export"` with `trailingSlash`, and turns `cacheComponents` and `partialPrefetching` off, because a static export cannot use them. Pages then unmount when you leave them. `npm run dev` and `npm run build` are unchanged.
+- The manifest is the static file `app/manifest.webmanifest`, not `manifest.ts`: a generated manifest route cannot be exported while `cacheComponents` is on.
+- `ios/App/App/SceneDelegate.swift` holds `StaticExportRouter`, which serves `/asthma/hub/` from `asthma/hub/index.html`. Capacitor's default router would send every page to the root `index.html`.
+- The app keeps its own `localStorage`, separate from Safari's, and bundled and live mode each keep their own too. To reset the demo state in the app, delete it (`xcrun simctl uninstall booted com.tyto.workshop`) and run it again.
+- Anything that needs a server at request time (Server Actions, `cookies()`, route handlers that read the request) breaks `npm run ios:build`. Keep screens client-side, as they are today.
 
 ## Screens and routes
 
@@ -49,7 +67,7 @@ Figma file key: `tWINdl1pBLePcSRO8JjCAD`. The guided lung exam walkthrough (sect
 - Demo data lives in `lib/data/`. `lib/data/asthma-scores.ts` holds each member's past scores; no screen shows that history yet.
 - Figma assets are saved under `public/figma/` and used as files. Do not redraw or inline them.
 - The questionnaire wording is our own demo text, not the licensed Asthma Control Test.
-- `cacheComponents` keeps the previous pages mounted but hidden, so a page's local React state survives going back to it, and DOM queries in tests must target visible elements.
+- `cacheComponents` keeps the previous pages mounted but hidden, so a page's local React state survives going back to it, and DOM queries in tests must target visible elements. The bundled iOS app is built without it (see "Native iOS app").
 
 ## Design tokens (`app/globals.css`)
 
