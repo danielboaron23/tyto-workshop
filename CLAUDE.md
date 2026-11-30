@@ -15,6 +15,7 @@ Household in the demo data: Veronica, John, Melisandra, Arik. The signed-in pare
 - `npm run dev` serves on **http://localhost:3005** (the port is fixed in `package.json` and `.claude/launch.json`; keep them equal).
 - Phone check: with the dev server running, `xcrun simctl openurl booted http://localhost:3005` opens the app in the iOS Simulator.
 - Reset the demo state: open `http://localhost:3005/?reset=1`.
+- Screenshot a screen: `node scripts/shot.mjs <url> <out.png> [width=375] [height=812]` (Playwright, full page, 2x). Compare it with the Figma `get_screenshot` of the node; the Figma frame has a 44px status bar on top that we do not render.
 
 ## Screens and routes
 
@@ -47,3 +48,46 @@ Figma file key: `tWINdl1pBLePcSRO8JjCAD`. The guided lung exam walkthrough (sect
 - Demo data lives in `lib/data/`. `lib/data/asthma-scores.ts` holds each member's past scores; no screen shows that history yet.
 - Figma assets are saved under `public/figma/` and used as files. Do not redraw or inline them.
 - The questionnaire wording is our own demo text, not the licensed Asthma Control Test.
+- `cacheComponents` keeps the previous pages mounted but hidden, so a page's local React state survives going back to it, and DOM queries in tests must target visible elements.
+
+## Design tokens (`app/globals.css`)
+
+Font: Inter (`next/font`, `font-sans`), the font of the Figma file. Figma spacing is the default Tailwind scale.
+
+| Kind | Classes | Figma |
+| --- | --- | --- |
+| Text color, fills | `tyto-black` `#4d4e56`, `tyto-black-hover`, `tyto-purple` `#6c45bf`, `tyto-purple-10/15/20/40/60`, `tyto-white`, `tyto-off` `#f5f5fa`, `tyto-gray-2/3/4/5`, `tyto-green`, `tyto-error`, `tyto-orange/yellow/pink/magenta/teal` | variables of the same name |
+| Tile fills | `tile-lilac`, `tile-sand`, `tile-sage` | plain fills of the health tool tiles |
+| Radius | `rounded-tile` 8, `rounded-panel` 12, `rounded-card` 16, `rounded-pill` 100 | Radius/L = panel, Radius/XL = card |
+| Shadow | `shadow-card`, `shadow-fab` | IOS/Card, Shadow |
+| Type | `text-h1` 28/34 800, `text-h4` 16/21 800, `text-s1` 16/19 600, `text-b1` 16/21, `text-b2` 14/20, `text-button-l` 16/19 600, `text-cap` 12/1.2 | Mob - Heading, Subheading, Body, Buttons, Caption |
+| Safe area | `pt-safe`, `pb-safe`, `px-safe`; `no-scrollbar` | ours |
+
+Each type class sets size, line height, weight and tracking together.
+
+## Shell and shared components (`components/`)
+
+`app/layout.tsx` renders the phone column (white, `min-h-dvh`, `flex flex-col`, top and side safe-area padding). A screen is one `<div className="flex flex-1 flex-col bg-...">` inside it and pads the bottom safe area itself (`TabBar` already does). Figma lays 350px of content in the 375px frame: use `pl-3 pr-[13px]`.
+
+| Component | Props | Notes |
+| --- | --- | --- |
+| `Asset` | `name`, `width`, `height`, `alt?`, `className?` | Draws `public/figma/<name>.svg` at its natural size. Use it for every Figma asset |
+| `TopBar` | `deviceStatus: "connected" \| "disconnected"` | Menu, mail, device badge. Also exports `DeviceStatus` |
+| `TabBar` | `active: "home" \| "care-center"` | Sticky, 108px, top 22px see-through: keep it inside the element that has the page background |
+| `BackHeader` | `href?`, `onBack?`, `right?`, `label?` | 44px bar with the back arrow; without `href` it goes back in history |
+| `PrimaryButton` | `children`, `href?`, `onClick?`, `type?`, `disabled?`, `className?` | Purple pill, 40px high. Full width up to 400px unless `className` sets a width |
+| `Card` | `children`, `href?`, `className?` | White, 16px radius, shadow, 16/20 padding |
+| `PreparationCard` | `title`, `description`, `illustration`, `children?`, `href?` | Card row with a 68x64 illustration and a ">" |
+| `StepProgress` | `steps: boolean[]` | `[true, false, false]` draws ✓ ··· 2 ··· 3 |
+| `TextBlock` | `title`, `children?`, `size?: "h1" \| "h4"`, `tone?: "default" \| "muted"`, `align?` | Title + body, 12px apart, centered by default |
+| `HealthToolCard` | `title`, `illustration`, `tone: "lilac" \| "sand" \| "sage"`, `href?`, `tilted?`, `className?` | Tinted "Add health tools" tile |
+| `MemberAvatar` | `kind: "mother" \| "father" \| "girl" \| "boy"` | 56px portrait; `Member.avatar` holds the kind |
+| `MemberPicker` | none | Care Center member row, writes `selectedMemberId` |
+| `PrepareCarousel` | `title`, `children` | Home swipeable cards with dots |
+| `illustrations.tsx` | none | `SelfCheckupIllustration`, `MergeProvidersIllustration`, `AcademyIllustration`, `SupportIllustration` |
+
+## Demo state and data
+
+- `useDemoStore()` (client components only) returns `selectedMemberId`, `steps: { join, score, exam }`, `latestScore`, `hydrated`, and `selectMember(id)`, `setStep(step, done = true)`, `setLatestScore(score)`, `reset()`. `hydrated` is false until the saved state has been read.
+- `lib/data/members.ts`: `members`, `eligibleMembers` (Veronica, John), `unavailableMembers` (Arik, Melisandra), `getMember(id)`, type `MemberId`.
+- `lib/data/asthma-scores.ts`: `getScoreHistory(memberId)` returns 8 monthly `{ date, score }` entries (out of `ASTHMA_SCORE_MAX` = 25) for eligible members, an empty list for the others.
