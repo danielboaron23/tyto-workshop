@@ -17,6 +17,7 @@
   --color-tyto-purple-60: rgb(108 69 191 / 0.6); /* Purple scale/Tyto purple 60% */
   --color-tyto-white: #ffffff; /* Background/Tyto White */
   --color-tyto-off: #f5f5fa; /* Background/Tyto off */
+  --color-tyto-light-purple: #ece9f5; /* Background/Tyto Light purple bg */
   --color-tyto-gray-2: #ebebf5; /* Grayscale/Tyto gray 2 */
   --color-tyto-gray-3: #e1e1eb; /* Grayscale/Tyto gray 3 */
   --color-tyto-gray-4: #c3c3cd; /* Grayscale/Tyto gray 4 */
@@ -65,6 +66,9 @@
   --text-button-l: 16px; /* Mob - Buttons/Button L Semibold */
   --text-button-l--line-height: 19px;
   --text-button-l--font-weight: 600;
+  --text-button-s: 14px; /* Mob - Buttons/Button S Semibold */
+  --text-button-s--line-height: 17px;
+  --text-button-s--font-weight: 600;
   --text-cap: 12px; /* Mob - Caption/Caption Regular (add font-semibold for Caption Semibold) */
   --text-cap--line-height: 1.2;
   --text-cap--font-weight: 400;
