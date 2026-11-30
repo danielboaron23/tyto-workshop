@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens, read from the Figma variables of the Tyto file.
+ * The Figma name of each token is in the comment next to it.
+ * Figma spacing (0, 2, 4, 8, 12, 16, 20, 24, 32, 48) is the default Tailwind scale.
+ */
+@theme {
+  /* Colors */
+  --color-tyto-black: #4d4e56; /* Primary/Tyto Black, Icons/Black */
+  --color-tyto-black-hover: #3e3e45; /* Grayscale/Hover Tyto black */
+  --color-tyto-purple: #6c45bf; /* Primary/Tyto Purple */
+  --color-tyto-purple-10: rgb(108 69 191 / 0.1); /* Purple scale/Tyto purple 10% */
+  --color-tyto-purple-15: rgb(108 69 191 / 0.15); /* Purple scale/Tyto purple 15% */
+  --color-tyto-purple-20: rgb(108 69 191 / 0.2); /* Purple scale/Tyto purple 20% */
+  --color-tyto-purple-40: rgb(108 69 191 / 0.4); /* Purple scale/Tyto purple 40% */
+  --color-tyto-purple-60: rgb(108 69 191 / 0.6); /* Purple scale/Tyto purple 60% */
+  --color-tyto-white: #ffffff; /* Background/Tyto White */
+  --color-tyto-off: #f5f5fa; /* Background/Tyto off */
+  --color-tyto-gray-2: #ebebf5; /* Grayscale/Tyto gray 2 */
+  --color-tyto-gray-3: #e1e1eb; /* Grayscale/Tyto gray 3 */
+  --color-tyto-gray-4: #c3c3cd; /* Grayscale/Tyto gray 4 */
+  --color-tyto-gray-5: #878791; /* Grayscale/Tyto Gray 5 */
+  --color-tyto-green: #00ce7c; /* Secondary/Tyto Green */
+  --color-tyto-error: #fe3f3f; /* States/Error */
+  --color-tyto-orange: #ff8200; /* Secondary/Tyto Orange */
+  --color-tyto-yellow: #ffc600; /* Secondary/Tyto Yellow */
+  --color-tyto-pink: #ce6bb7; /* Secondary/Tyto Pink hover */
+  --color-tyto-magenta: #fb5373; /* Secondary/Tyto Magenta */
+  --color-tyto-teal: #76ded3; /* Secondary/Tyto Teal */
+  /* Health tool tiles: plain fills in Figma, no variable */
+  --color-tile-lilac: #ebe8f2;
+  --color-tile-sand: #f1f2eb;
+  --color-tile-sage: #e2eae9;
+  /* Behind the phone column on wide screens: ours, not in Figma */
+  --color-backdrop: #dcdce4;
+
+  /* Radii */
+  --radius-tile: 8px;
+  --radius-panel: 12px; /* Radius/L */
+  --radius-card: 16px; /* Radius/XL */
+  --radius-pill: 100px;
+
+  /* Shadows */
+  --shadow-card: 0 0 10px 0 rgb(0 0 0 / 0.1); /* IOS/Card */
+  --shadow-fab: 0 4px 12px 0 rgb(97 62 234 / 0.5); /* Shadow */
+
+  /* Type: size, line height, weight and tracking in one class */
+  --text-h1: 28px; /* Mob - Heading/H1 Extra Bold */
+  --text-h1--line-height: 34px;
+  --text-h1--font-weight: 800;
+  --text-h1--letter-spacing: -0.28px;
+  --text-h4: 16px; /* Mob - Heading/H4 Extrabold */
+  --text-h4--line-height: 21px;
+  --text-h4--font-weight: 800;
+  --text-s1: 16px; /* Mob - Subheading/S1 Semibold */
+  --text-s1--line-height: 19px;
+  --text-s1--font-weight: 600;
+  --text-b1: 16px; /* Mob - Body/B1 Regular */
+  --text-b1--line-height: 21px;
+  --text-b1--font-weight: 400;
+  --text-b2: 14px; /* Mob - Body/B2 Regular */
+  --text-b2--line-height: 20px;
+  --text-b2--font-weight: 400;
+  --text-button-l: 16px; /* Mob - Buttons/Button L Semibold */
+  --text-button-l--line-height: 19px;
+  --text-button-l--font-weight: 600;
+  --text-cap: 12px; /* Mob - Caption/Caption Regular (add font-semibold for Caption Semibold) */
+  --text-cap--line-height: 1.2;
+  --text-cap--font-weight: 400;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif; /* Font family/Heading and Body: Inter */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
