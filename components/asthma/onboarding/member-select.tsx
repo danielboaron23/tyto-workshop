@@ -4,10 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Asset } from "@/components/asset";
 import { MemberAvatar } from "@/components/member-avatar";
-import { PrimaryButton } from "@/components/primary-button";
 import { eligibleMembers, unavailableMembers, type Member, type MemberId } from "@/lib/data/members";
 import { useDemoStore } from "@/lib/demo-store";
-import { OnboardingFooter } from "./onboarding-footer";
 
 const ROW = "flex h-[90px] w-full items-center justify-center border-b border-tyto-gray-3 px-3 py-4";
 
@@ -29,33 +27,36 @@ function UnavailableAvatar({ kind }: { kind: Member["avatar"] }) {
   );
 }
 
-/** Available members (pick one) and unavailable members, with the confirm button. Figma node 0:22266. */
+/** Available members (tap one to enroll it) and unavailable members. Figma node 0:22266. */
 export function MemberSelect() {
   const router = useRouter();
   const { selectMember, setStep } = useDemoStore();
   const [pickedId, setPickedId] = useState<MemberId | null>(null);
 
-  function confirm() {
-    if (!pickedId) return;
-    selectMember(pickedId);
+  // As in Figma, a row is the action: tapping it tints the row, enrolls the member and returns to the hub.
+  function pick(id: MemberId) {
+    if (pickedId) return;
+    setPickedId(id);
+    selectMember(id);
     setStep("join");
-    // The page stays mounted (cacheComponents): start clean on the next visit.
-    setPickedId(null);
-    router.replace("/asthma/hub");
+    window.setTimeout(() => {
+      // The page stays mounted (cacheComponents): start clean on the next visit.
+      setPickedId(null);
+      router.replace("/asthma/hub");
+    }, 180);
   }
 
   return (
     <>
-      <div role="radiogroup" aria-label="Available members" className="mt-[29px] flex flex-col">
+      <div aria-label="Available members" className="mt-[29px] flex flex-col">
         {eligibleMembers.map((member) => {
           const picked = member.id === pickedId;
           return (
             <button
               key={member.id}
               type="button"
-              role="radio"
-              aria-checked={picked}
-              onClick={() => setPickedId(member.id)}
+              aria-pressed={picked}
+              onClick={() => pick(member.id)}
               className={`${ROW} text-left ${picked ? "bg-tyto-light-purple" : "bg-tyto-white"}`}
             >
               <span className="flex h-[62px] min-w-0 max-w-[720px] flex-1 items-center justify-between">
@@ -89,12 +90,6 @@ export function MemberSelect() {
           ))}
         </ul>
       </section>
-
-      <OnboardingFooter>
-        <PrimaryButton onClick={confirm} disabled={!pickedId}>
-          Continue
-        </PrimaryButton>
-      </OnboardingFooter>
     </>
   );
 }
