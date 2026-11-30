@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="material-symbols:lock-outline" clip-path="url(#clip0_0_22650)">
+<g id="iconVaria">
+<circle id="Ellipse 33" cx="12" cy="12" r="9.75" fill="#00CE7C"/>
+<path id="Path 2" d="M17.7716 8.48303C18.0761 8.79374 18.0761 9.2975 17.7716 9.6082L11.0153 16.5L6.96555 12.1688C6.66825 11.8508 6.67993 11.3472 6.99166 11.0439C7.30338 10.7407 7.79709 10.7526 8.0944 11.0706L11.0417 14.2227L16.6685 8.48303C16.9731 8.17232 17.467 8.17232 17.7716 8.48303Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_22650">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>
