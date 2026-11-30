@@ -15,6 +15,7 @@ Household in the demo data: Veronica, John, Melisandra, Arik. The signed-in pare
 - `npm run dev` serves on **http://localhost:3005** (the port is fixed in `package.json` and `.claude/launch.json`; keep them equal).
 - Phone check: with the dev server running, `xcrun simctl openurl booted http://localhost:3005` opens the app in the iOS Simulator.
 - Reset the demo state: open `http://localhost:3005/?reset=1`.
+- Check the whole flow: `node scripts/flow-check.mjs [outDir]` walks Home → program → hub → member → questionnaire → result → done → Care Center in a phone-sized browser and fails on the first broken step.
 - Screenshot a screen: `node scripts/shot.mjs <url> <out.png> [width=375] [height=812]` (Playwright, full page, 2x). Compare it with the Figma `get_screenshot` of the node; the Figma frame has a 44px status bar on top that we do not render.
 
 ## Screens and routes
@@ -56,11 +57,11 @@ Font: Inter (`next/font`, `font-sans`), the font of the Figma file. Figma spacin
 
 | Kind | Classes | Figma |
 | --- | --- | --- |
-| Text color, fills | `tyto-black` `#4d4e56`, `tyto-black-hover`, `tyto-purple` `#6c45bf`, `tyto-purple-10/15/20/40/60`, `tyto-white`, `tyto-off` `#f5f5fa`, `tyto-gray-2/3/4/5`, `tyto-green`, `tyto-error`, `tyto-orange/yellow/pink/magenta/teal` | variables of the same name |
+| Text color, fills | `tyto-black` `#4d4e56`, `tyto-black-hover`, `tyto-purple` `#6c45bf`, `tyto-purple-10/15/20/40/60`, `tyto-light-purple` `#ece9f5`, `tyto-white`, `tyto-off` `#f5f5fa`, `tyto-gray-2/3/4/5`, `tyto-green`, `tyto-error`, `tyto-orange/yellow/pink/magenta/teal` | variables of the same name |
 | Tile fills | `tile-lilac`, `tile-sand`, `tile-sage` | plain fills of the health tool tiles |
 | Radius | `rounded-tile` 8, `rounded-panel` 12, `rounded-card` 16, `rounded-pill` 100 | Radius/L = panel, Radius/XL = card |
 | Shadow | `shadow-card`, `shadow-fab` | IOS/Card, Shadow |
-| Type | `text-h1` 28/34 800, `text-h4` 16/21 800, `text-s1` 16/19 600, `text-b1` 16/21, `text-b2` 14/20, `text-button-l` 16/19 600, `text-cap` 12/1.2 | Mob - Heading, Subheading, Body, Buttons, Caption |
+| Type | `text-h1` 28/34 800, `text-h4` 16/21 800, `text-s1` 16/19 600, `text-b1` 16/21, `text-b2` 14/20, `text-button-l` 16/19 600, `text-button-s` 14/17 600, `text-cap` 12/1.2 | Mob - Heading, Subheading, Body, Buttons, Caption |
 | Safe area | `pt-safe`, `pb-safe`, `px-safe`; `no-scrollbar` | ours |
 
 Each type class sets size, line height, weight and tracking together.
@@ -78,13 +79,22 @@ Each type class sets size, line height, weight and tracking together.
 | `PrimaryButton` | `children`, `href?`, `onClick?`, `type?`, `disabled?`, `className?` | Purple pill, 40px high. Full width up to 400px unless `className` sets a width |
 | `Card` | `children`, `href?`, `className?` | White, 16px radius, shadow, 16/20 padding |
 | `PreparationCard` | `title`, `description`, `illustration`, `children?`, `href?` | Card row with a 68x64 illustration and a ">" |
-| `StepProgress` | `steps: boolean[]` | `[true, false, false]` draws ✓ ··· 2 ··· 3 |
+| `StepProgress` | `steps: boolean[]`, `size?: "card" \| "nav"` | `[true, false, false]` draws ✓ ··· 2 ··· 3. `nav` is the wider one in the onboarding top bar |
 | `TextBlock` | `title`, `children?`, `size?: "h1" \| "h4"`, `tone?: "default" \| "muted"`, `align?` | Title + body, 12px apart, centered by default |
 | `HealthToolCard` | `title`, `illustration`, `tone: "lilac" \| "sand" \| "sage"`, `href?`, `tilted?`, `className?` | Tinted "Add health tools" tile |
 | `MemberAvatar` | `kind: "mother" \| "father" \| "girl" \| "boy"` | 56px portrait; `Member.avatar` holds the kind |
 | `MemberPicker` | none | Care Center member row, writes `selectedMemberId` |
 | `PrepareCarousel` | `title`, `children` | Home swipeable cards with dots |
 | `illustrations.tsx` | none | `SelfCheckupIllustration`, `MergeProvidersIllustration`, `AcademyIllustration`, `SupportIllustration` |
+
+## Asthma program screens
+
+- `components/asthma/onboarding/`: `OnboardingHub` (cards are done, current or locked from `steps`), `HubCard*`, `ExamSheet`, `OnboardingNav`, `OnboardingFooter`, `FeatureList`, `MemberSelect`.
+- `components/asthma/score/`: `AsthmaScoreCard` (ring, legend, status chip; `score: number | null`), `score-bands.ts` (the three result variants: 20 or more, 16 to 19, 15 or less), `ScoreSteps`, `ScoreFooter`, `Questionnaire`, `ScoreResult`.
+- `lib/data/asthma-questions.ts`: the 11 demo questions and `scoreAnswers()`, which returns a whole score from 5 to 25.
+- Flow: after step 1 (pick a member by tapping a row) steps 2 and 3 open in any order. The hub goes to `/asthma/done` when all three are done. `/asthma/score/result?score=NN` shows a variant directly.
+- Step 3 opens a sheet instead of the lung exam, because the exam is not built. "Mark as done" completes the step.
+- Kept exactly as drawn in Figma, even where it looks unfinished: the hub's top progress row is the same in all states, and the step 3 picture changes once the score step is done.
 
 ## Demo state and data
 
